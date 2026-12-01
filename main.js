@@ -20,6 +20,11 @@
   $("profile-links").innerHTML = btns(p.links);
   $("foot-links").innerHTML = btns(p.links);
   $("foot-name").textContent = p.name;
+  if (p.updated) {
+    const u = p.updated.replace(/-/g, ".");
+    $("updated").textContent = "最終更新 " + u;
+    $("foot-updated").textContent = "　最終更新 " + u;
+  }
   $("year").textContent = new Date().getFullYear();
   if (p.avatar) $("avatar").style.backgroundImage = `url("${p.avatar}")`;
   else $("avatar").textContent = p.name.slice(0, 1);
@@ -72,6 +77,17 @@
   if (!(d.research || []).length && !pubs.length) $("research-body").innerHTML = "";
   }
 
+  // ---------- awards（欄が無いページでは飛ばす） ----------
+  if ($("award-list"))
+    $("award-list").innerHTML = (d.awards || [])
+      .map(
+        (a) => `<li>
+        <span class="mono date">${esc(a.date)}</span>
+        <span><span class="t">${esc(a.title)}</span>${a.note ? `<span class="w">${esc(a.note)}</span>` : ""}</span>
+      </li>`
+      )
+      .join("");
+
   // ---------- works ----------
   const projects = d.projects || [];
   const renderProjects = (area) => {
@@ -97,7 +113,7 @@
   renderProjects("");
 
   // ---------- shop ----------
-  // 動画がある商品は、再生ボタンを押してもページが飛ばないように「BOOTHで見る」ボタンを別に付ける
+  // 動画がある商品は、再生ボタンを押してもページが飛ばないように「商品ページを見る」ボタンを別に付ける
   $("shop-list").innerHTML = (d.shop || [])
     .map((it) => {
       const body = `
@@ -106,7 +122,7 @@
         ${it.price ? `<p class="price mono">${esc(it.price)}</p>` : ""}
         <p>${esc(it.summary)}</p>
         ${it.result ? `<p class="result">${esc(it.result)}</p>` : ""}
-        ${it.video && it.url ? `<a class="btn shop-btn" ${ext(it.url)}>BOOTHで見る ↗</a>` : ""}
+        ${it.video && it.url ? `<a class="btn shop-btn" ${ext(it.url)}>商品ページを見る ↗</a>` : ""}
       </div>`;
       if (it.video)
         return `<div class="item">
@@ -154,10 +170,11 @@
     .map((g) => `<div class="skill"><h3>${esc(g.group)}</h3>${tags(g.items)}</div>`)
     .join("");
 
-  // ---------- 空の欄を隠して、残った欄に番号と交互の背景色をつける ----------
+  // ---------- 空の欄を隠して、残った欄に交互の背景色をつける ----------
   const bodies = {
     about: "about-list",
     research: "research-body",
+    awards: "award-list",
     projects: "project-list",
     shop: "shop-list",
     activities: "activity-list",
@@ -175,7 +192,6 @@
       return;
     }
     n++;
-    sec.querySelector(".num").textContent = String(n).padStart(2, "0");
     sec.classList.toggle("alt", n % 2 === 0);
   });
 })();
